@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"image"
 	"image/color"
 	"log"
 	"os"
@@ -14,6 +13,8 @@ import (
 	"github.com/afajunior/fruit-collector-game/systems"
 	"github.com/hajimehoshi/ebiten/v2"
 )
+
+var ebitenSprites map[string]*ebiten.Image = make(map[string]*ebiten.Image)
 
 type Game struct {
 	world        *ecs.World
@@ -50,20 +51,19 @@ func NewGame() *Game {
 		screenWidth:  numCols * cellSize,
 		screenHeight: numRows * cellSize,
 	}
-	sprites, err := assets.LoadSprites()
 	if err != nil {
 		log.Fatal(err)
 	}
-	g.setupLevel(sprites)
+	g.setupLevel()
 	return g
 }
 
-func (g *Game) setupLevel(sprites map[string]image.Image) {
+func (g *Game) setupLevel() {
 	w := g.world
 	currentLevel := g.ldtk.Levels[g.currentLevel]
 	for _, layer := range currentLevel.Layers {
 		layer.SpawnCollisions(w)
-		err := layer.SpawnEntities(w, sprites)
+		err := layer.SpawnEntities(w)
 		if err != nil {
 			panic(err)
 		}
@@ -86,7 +86,7 @@ func loadLdtk(file string) *ldtk.Project {
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0xFF, 0xFB, 0xEB, 0xFF})
-	g.renderer.Draw(g.world, screen)
+	g.renderer.Draw(g.world, screen, ebitenSprites)
 }
 
 func (g *Game) Layout(_, _ int) (int, int) {
@@ -110,6 +110,15 @@ func main() {
 	g := NewGame()
 	ebiten.SetWindowSize(g.screenWidth*2, g.screenHeight*2)
 	ebiten.SetWindowTitle("Fruit Collector")
+
+	sprites, err := assets.LoadSprites()
+	if err != nil {
+		log.Fatal("Unable to load sprites")
+	}
+
+	for k, v := range sprites {
+		ebitenSprites[k] = ebiten.NewImageFromImage(v)
+	}
 
 	if err := ebiten.RunGame(g); err != nil {
 		log.Fatal(err)

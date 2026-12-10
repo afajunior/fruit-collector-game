@@ -5,7 +5,6 @@ type World struct {
 	entities map[Entity]struct{}
 
 	Players      *Store[Player]
-	Sprites      *Store[Sprite]
 	Positions    *Store[Position]
 	Velocities   *Store[Velocity]
 	Collectables *Store[Collectable]
@@ -23,7 +22,6 @@ func NewWorld() *World {
 		entities: make(map[Entity]struct{}),
 
 		Players:      NewStore[Player](),
-		Sprites:      NewStore[Sprite](),
 		Positions:    NewStore[Position](),
 		Velocities:   NewStore[Velocity](),
 		Collectables: NewStore[Collectable](),

@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"image"
-	"image/color"
 	"strings"
 
 	"github.com/afajunior/fruit-collector-game/ecs"
@@ -66,11 +64,10 @@ func (l *Layer) SpawnCollisions(w *ecs.World) {
 		e := w.NewEntity()
 		w.Obstacles.Add(e, ecs.Obstacle{})
 		w.Positions.Add(e, ecs.Position{X: i % l.Width, Y: i / l.Width})
-		w.Sprites.Add(e, ecs.Sprite{Color: color.RGBA{0x6B, 0x72, 0x80, 0xFF}})
 	}
 }
 
-func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]image.Image) error {
+func (l *Layer) SpawnEntities(w *ecs.World) error {
 	if l.Identifier != level.ENTITIES {
 		return nil
 	}
@@ -81,17 +78,12 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]image.Image) erro
 		}
 
 		e := w.NewEntity()
+		w.Positions.Add(e, ecs.Position{X: position[0], Y: position[1]})
 
 		switch ent.Identifier {
 		case level.PLAYER:
 			w.Players.Add(e, ecs.Player{})
 			w.Velocities.Add(e, ecs.Velocity{})
-			img := sprites["farmer_idle"]
-			if img == nil {
-				w.Sprites.Add(e, ecs.Sprite{Color: color.RGBA{0x3B, 0x82, 0xF6, 0xFF}})
-			} else {
-				w.Sprites.Add(e, ecs.Sprite{Image: img})
-			}
 		case level.FRUIT:
 			points, err := GetField[int](&ent, level.POINTS)
 
@@ -110,14 +102,7 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]image.Image) erro
 			fruitType = strings.ToLower(fruitType)
 
 			w.Collectables.Add(e, ecs.Collectable{Points: points, Type: fruitType, Enabled: true})
-			img := sprites[fruitType]
-			if img == nil {
-				w.Sprites.Add(e, ecs.Sprite{Color: color.RGBA{0xEF, 0x44, 0x44, 0xFF}})
-			} else {
-				w.Sprites.Add(e, ecs.Sprite{Image: img})
-			}
 		}
-		w.Positions.Add(e, ecs.Position{X: position[0], Y: position[1]})
 	}
 	return nil
 }
