@@ -8,6 +8,7 @@ import (
 
 	"github.com/afajunior/fruit-collector-game/ecs"
 	"github.com/afajunior/fruit-collector-game/level"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 type Entity struct {
@@ -67,7 +68,7 @@ func (l *Layer) SpawnCollisions(w *ecs.World) {
 	}
 }
 
-func (l *Layer) SpawnEntities(w *ecs.World) error {
+func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) error {
 	if l.Identifier != level.ENTITIES {
 		return nil
 	}
@@ -84,6 +85,7 @@ func (l *Layer) SpawnEntities(w *ecs.World) error {
 		case level.PLAYER:
 			w.Players.Add(e, ecs.Player{})
 			w.Velocities.Add(e, ecs.Velocity{})
+			w.Sprites.Add(e, ecs.Sprite{Image: sprites["farmer_idle"]})
 		case level.FRUIT:
 			points, err := GetField[int](&ent, level.POINTS)
 
@@ -99,9 +101,9 @@ func (l *Layer) SpawnEntities(w *ecs.World) error {
 			if err != nil {
 				return err
 			}
-			fruitType = strings.ToLower(fruitType)
 
-			w.Collectables.Add(e, ecs.Collectable{Points: points, Type: fruitType, Enabled: true})
+			w.Collectables.Add(e, ecs.Collectable{Points: points, Enabled: true})
+			w.Sprites.Add(e, ecs.Sprite{Image: sprites[strings.ToLower(fruitType)]})
 		}
 	}
 	return nil

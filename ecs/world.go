@@ -7,6 +7,7 @@ type World struct {
 	Players      *Store[Player]
 	Positions    *Store[Position]
 	Velocities   *Store[Velocity]
+	Sprites      *Store[Sprite]
 	Collectables *Store[Collectable]
 	Obstacles    *Store[Obstacle]
 }
@@ -24,6 +25,7 @@ func NewWorld() *World {
 		Players:      NewStore[Player](),
 		Positions:    NewStore[Position](),
 		Velocities:   NewStore[Velocity](),
+		Sprites:      NewStore[Sprite](),
 		Collectables: NewStore[Collectable](),
 		Obstacles:    NewStore[Obstacle](),
 	}

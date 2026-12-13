@@ -10,20 +10,24 @@ func (s *CollisionSystem) Update(w *ecs.World) error {
 	players := w.Query(w.Players, w.Positions)
 	collectables := w.Query(w.Collectables, w.Positions)
 	for _, p := range players {
-		pPos, _ := w.Positions.Get(p)
-		dx, dy := pPos.X, pPos.Y
-
 		for _, c := range collectables {
-			pCol, _ := w.Positions.Get(c)
-			if dx == pCol.X && dy == pCol.Y {
+			if checkCollision(p, c, w) {
 				player, _ := w.Players.Get(p)
 				fruit, _ := w.Collectables.Get(c)
-				if fruit.Enabled {
-					player.Points += fruit.Points
-					fruit.Enabled = false
-				}
+
+				player.Points += fruit.Points
+
+				w.Positions.Del(c)
+				w.Sprites.Del(c)
 			}
 		}
 	}
 	return nil
+}
+
+func checkCollision(e1 ecs.Entity, e2 ecs.Entity, w *ecs.World) bool {
+	e1Pos, _ := w.Positions.Get(e1)
+	e2Pos, _ := w.Positions.Get(e2)
+
+	return e1Pos.X == e2Pos.X && e1Pos.Y == e2Pos.Y
 }

@@ -63,7 +63,7 @@ func (g *Game) setupLevel() {
 	currentLevel := g.ldtk.Levels[g.currentLevel]
 	for _, layer := range currentLevel.Layers {
 		layer.SpawnCollisions(w)
-		err := layer.SpawnEntities(w)
+		err := layer.SpawnEntities(w, ebitenSprites)
 		if err != nil {
 			panic(err)
 		}
@@ -86,7 +86,7 @@ func loadLdtk(file string) *ldtk.Project {
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0xFF, 0xFB, 0xEB, 0xFF})
-	g.renderer.Draw(g.world, screen, ebitenSprites)
+	g.renderer.Draw(g.world, screen)
 }
 
 func (g *Game) Layout(_, _ int) (int, int) {
@@ -107,10 +107,6 @@ func (g *Game) Update() error {
 }
 
 func main() {
-	g := NewGame()
-	ebiten.SetWindowSize(g.screenWidth*2, g.screenHeight*2)
-	ebiten.SetWindowTitle("Fruit Collector")
-
 	sprites, err := assets.LoadSprites()
 	if err != nil {
 		log.Fatal("Unable to load sprites")
@@ -119,6 +115,10 @@ func main() {
 	for k, v := range sprites {
 		ebitenSprites[k] = ebiten.NewImageFromImage(v)
 	}
+
+	g := NewGame()
+	ebiten.SetWindowSize(g.screenWidth*2, g.screenHeight*2)
+	ebiten.SetWindowTitle("Fruit Collector")
 
 	if err := ebiten.RunGame(g); err != nil {
 		log.Fatal(err)
