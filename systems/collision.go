@@ -19,7 +19,7 @@ func (s *CollisionSystem) Update(w *ecs.World) error {
 
 				w.Positions.Del(c)
 				w.Sprites.Del(c)
-				w.DropEntity(c)
+				w.Collectables.Del(c)
 			}
 		}
 	}
