@@ -54,18 +54,26 @@ func (e *Entity) GetPosition(gridSize int) ([2]int, error) {
 	return [2]int{e.Px[0] / gridSize, e.Px[1] / gridSize}, nil
 }
 
-func (l *Layer) SpawnCollisions(w *ecs.World) {
+func (l *Layer) SpawnCollisions(w *ecs.World, sprites map[string]*ebiten.Image) error {
 	if l.Identifier != level.COLLISIONS {
-		return
+		return nil
 	}
 	for i, v := range l.GridCsv {
 		if v == 0 {
 			continue
 		}
+
+		rockSprite := sprites["rock"]
+		if rockSprite == nil {
+			return errors.New("Missing farmer's sprite")
+		}
+
 		e := w.NewEntity()
 		w.Obstacles.Add(e, ecs.Obstacle{})
 		w.Positions.Add(e, ecs.Position{X: i % l.Width, Y: i / l.Width})
+		w.Sprites.Add(e, ecs.Sprite{Image: rockSprite})
 	}
+	return nil
 }
 
 func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) error {
@@ -85,7 +93,11 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) er
 		case level.PLAYER:
 			w.Players.Add(e, ecs.Player{})
 			w.Velocities.Add(e, ecs.Velocity{})
-			w.Sprites.Add(e, ecs.Sprite{Image: sprites["farmer_idle"]})
+			farmerSprite := sprites["farmer_idle"]
+			if farmerSprite == nil {
+				return errors.New("Missing farmer's sprite")
+			}
+			w.Sprites.Add(e, ecs.Sprite{Image: farmerSprite})
 		case level.FRUIT:
 			points, err := GetField[int](&ent, level.POINTS)
 
@@ -102,8 +114,13 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) er
 				return err
 			}
 
+			fruitSprite := sprites[strings.ToLower(fruitType)]
+			if fruitSprite == nil {
+				return errors.New("Missing fruit's sprite")
+			}
+
 			w.Collectables.Add(e, ecs.Collectable{Points: points, Enabled: true})
-			w.Sprites.Add(e, ecs.Sprite{Image: sprites[strings.ToLower(fruitType)]})
+			w.Sprites.Add(e, ecs.Sprite{Image: fruitSprite})
 		}
 	}
 	return nil

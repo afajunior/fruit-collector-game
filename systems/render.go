@@ -16,11 +16,12 @@ func (s *RenderSystem) Draw(w *ecs.World, screen *ebiten.Image) {
 		p, _ := w.Positions.Get(e)
 		sp, _ := w.Sprites.Get(e)
 
-		img := sp.Image
 		opts := &ebiten.DrawImageOptions{}
 		dx := float64(p.X * s.CellSize)
 		dy := float64(p.Y * s.CellSize)
 		opts.GeoM.Translate(dx, dy)
+
+		img := sp.Image
 		screen.DrawImage(img, opts)
 	}
 }
