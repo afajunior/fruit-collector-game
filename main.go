@@ -27,12 +27,17 @@ type Game struct {
 }
 
 func NewGame() (*Game, error) {
-	ldtkSchema := loadLdtk("phase1.ldtk")
+	ldtkSchema, err := loadLdtk("phase1.ldtk")
+	if err != nil {
+		return nil, err
+	}
+
 	currentLevel := ldtkSchema.Levels[0]
 	collisionsLayer, err := currentLevel.GetLayer(level.COLLISIONS)
 	if err != nil {
 		return nil, err
 	}
+
 	numCols := collisionsLayer.Width
 	numRows := collisionsLayer.Height
 	cellSize := collisionsLayer.GridSize
@@ -51,8 +56,7 @@ func NewGame() (*Game, error) {
 		screenWidth:  numCols * cellSize,
 		screenHeight: numRows * cellSize,
 	}
-	err = g.setupLevel()
-	return g, err
+	return g, nil
 }
 
 func (g *Game) setupLevel() error {
@@ -71,18 +75,18 @@ func (g *Game) setupLevel() error {
 	return nil
 }
 
-func loadLdtk(file string) *ldtk.Project {
+func loadLdtk(file string) (*ldtk.Project, error) {
 	content, err := os.ReadFile(file)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	res := ldtk.Project{}
 	err = json.Unmarshal(content, &res)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 
-	return &res
+	return &res, nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
@@ -121,6 +125,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	err = g.setupLevel()
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	ebiten.SetWindowSize(g.screenWidth*2, g.screenHeight*2)
 	ebiten.SetWindowTitle("Fruit Collector")
 

@@ -12,9 +12,8 @@ type Velocity struct {
 	DX, DY int
 }
 type Collectable struct {
-	Points  int
-	Enabled bool
-	Type    string
+	Points int
+	Type   string
 }
 type Sprite struct {
 	Image *ebiten.Image

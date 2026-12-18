@@ -58,16 +58,14 @@ func (l *Layer) SpawnCollisions(w *ecs.World, sprites map[string]*ebiten.Image) 
 	if l.Identifier != level.COLLISIONS {
 		return nil
 	}
+	rockSprite, err := getSprite(ROCK_SPRITE, sprites)
+	if err != nil {
+		return err
+	}
 	for i, v := range l.GridCsv {
 		if v == 0 {
 			continue
 		}
-
-		rockSprite := sprites["rock"]
-		if rockSprite == nil {
-			return errors.New("Missing farmer's sprite")
-		}
-
 		e := w.NewEntity()
 		w.Obstacles.Add(e, ecs.Obstacle{})
 		w.Positions.Add(e, ecs.Position{X: i % l.Width, Y: i / l.Width})
@@ -93,13 +91,13 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) er
 		case level.PLAYER:
 			w.Players.Add(e, ecs.Player{})
 			w.Velocities.Add(e, ecs.Velocity{})
-			farmerSprite := sprites["farmer_idle"]
-			if farmerSprite == nil {
-				return errors.New("Missing farmer's sprite")
+			farmerSprite, err := getSprite(FARMER_SPRITE, sprites)
+			if err != nil {
+				return err
 			}
 			w.Sprites.Add(e, ecs.Sprite{Image: farmerSprite})
 		case level.FRUIT:
-			points, err := GetField[int](&ent, level.POINTS)
+			points, err := getField[int](&ent, level.POINTS)
 
 			if err != nil {
 				return err
@@ -109,17 +107,17 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) er
 				return err
 			}
 
-			fruitType, err := GetField[string](&ent, level.TYPE)
+			fruitType, err := getField[string](&ent, level.TYPE)
 			if err != nil {
 				return err
 			}
 
-			fruitSprite := sprites[strings.ToLower(fruitType)]
-			if fruitSprite == nil {
-				return errors.New("Missing fruit's sprite")
+			fruitSprite, err := getSprite(fruitType, sprites)
+			if err != nil {
+				return err
 			}
 
-			w.Collectables.Add(e, ecs.Collectable{Points: points, Enabled: true})
+			w.Collectables.Add(e, ecs.Collectable{Points: points})
 			w.Sprites.Add(e, ecs.Sprite{Image: fruitSprite})
 		}
 	}
@@ -135,7 +133,7 @@ func (l *Level) GetLayer(identifier string) (*Layer, error) {
 	return nil, fmt.Errorf("layer %s not found", identifier)
 }
 
-func GetField[T any](e *Entity, name string) (T, error) {
+func getField[T any](e *Entity, name string) (T, error) {
 	var zero T
 	for _, f := range e.Fields {
 		if f.Identifier == name {
@@ -149,4 +147,12 @@ func GetField[T any](e *Entity, name string) (T, error) {
 	}
 	err := fmt.Errorf("field %s not found", name)
 	return zero, err
+}
+
+func getSprite(name string, sprites map[string]*ebiten.Image) (*ebiten.Image, error) {
+	spriteObject := sprites[strings.ToLower(name)]
+	if spriteObject == nil {
+		return nil, fmt.Errorf("missing sprite %q", name)
+	}
+	return spriteObject, nil
 }
