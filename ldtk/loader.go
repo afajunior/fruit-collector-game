@@ -58,7 +58,7 @@ func (l *Layer) SpawnCollisions(w *ecs.World, sprites map[string]*ebiten.Image) 
 	if l.Identifier != level.COLLISIONS {
 		return nil
 	}
-	rockSprite, err := getSprite(ROCK_SPRITE, sprites)
+	rockSprite, err := getSprite(level.ROCK_SPRITE, sprites)
 	if err != nil {
 		return err
 	}
@@ -91,7 +91,7 @@ func (l *Layer) SpawnEntities(w *ecs.World, sprites map[string]*ebiten.Image) er
 		case level.PLAYER:
 			w.Players.Add(e, ecs.Player{})
 			w.Velocities.Add(e, ecs.Velocity{})
-			farmerSprite, err := getSprite(FARMER_SPRITE, sprites)
+			farmerSprite, err := getSprite(level.FARMER_SPRITE, sprites)
 			if err != nil {
 				return err
 			}

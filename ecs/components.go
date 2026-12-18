@@ -13,7 +13,6 @@ type Velocity struct {
 }
 type Collectable struct {
 	Points int
-	Type   string
 }
 type Sprite struct {
 	Image *ebiten.Image

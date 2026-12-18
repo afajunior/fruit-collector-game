@@ -38,6 +38,10 @@ func (w *World) NewEntity() Entity {
 	return e
 }
 
+func (w *World) DropEntity(e Entity) {
+	delete(w.entities, e)
+}
+
 func (w *World) Query(first Filter, rest ...Filter) []Entity {
 	var out []Entity
 	for _, e := range first.Entities() {
