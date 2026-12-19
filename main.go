@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"image/color"
 	"log"
 	"os"
@@ -13,8 +14,6 @@ import (
 	"github.com/afajunior/fruit-collector-game/systems"
 	"github.com/hajimehoshi/ebiten/v2"
 )
-
-var ebitenSprites map[string]*ebiten.Image = make(map[string]*ebiten.Image)
 
 type Game struct {
 	world        *ecs.World
@@ -60,7 +59,20 @@ func NewGame() (*Game, error) {
 }
 
 func (g *Game) setupLevel() error {
+	sprites, err := assets.LoadSprites()
+	if err != nil {
+		return err
+	}
+
+	ebitenSprites := make(map[string]*ebiten.Image)
+	for k, v := range sprites {
+		ebitenSprites[k] = ebiten.NewImageFromImage(v)
+	}
+
 	w := g.world
+	if len(g.ldtk.Levels) <= g.currentLevel {
+		return fmt.Errorf("invalid level")
+	}
 	currentLevel := g.ldtk.Levels[g.currentLevel]
 	for _, layer := range currentLevel.Layers {
 		err := layer.SpawnCollisions(w, ebitenSprites)
@@ -112,15 +124,6 @@ func (g *Game) Update() error {
 }
 
 func main() {
-	sprites, err := assets.LoadSprites()
-	if err != nil {
-		log.Fatal("Unable to load sprites")
-	}
-
-	for k, v := range sprites {
-		ebitenSprites[k] = ebiten.NewImageFromImage(v)
-	}
-
 	g, err := NewGame()
 	if err != nil {
 		log.Fatal(err)
