@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 )
 
 type Entity struct {
@@ -37,6 +38,20 @@ type Level struct {
 
 type Project struct {
 	Levels []Level `json:"levels"`
+}
+
+func LoadLdtk(file string) (*Project, error) {
+	content, err := os.ReadFile(file)
+	if err != nil {
+		return nil, err
+	}
+	res := Project{}
+	err = json.Unmarshal(content, &res)
+	if err != nil {
+		return nil, err
+	}
+
+	return &res, nil
 }
 
 func (e *Entity) GetPosition(gridSize int) ([2]int, error) {
