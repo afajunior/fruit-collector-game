@@ -10,7 +10,7 @@ func SpawnObstacles(l *ldtk.Layer, w *ecs.World, sprites map[string]*ebiten.Imag
 	if l.Identifier != COLLISIONS {
 		return nil
 	}
-	rockSprite, err := ldtk.GetSprite(ROCK_SPRITE, sprites)
+	rockSprite, err := getSprite(ROCK_SPRITE, sprites)
 	if err != nil {
 		return err
 	}

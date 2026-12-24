@@ -25,7 +25,7 @@ func SpawnEntities(l *ldtk.Layer, w *ecs.World, sprites map[string]*ebiten.Image
 		case PLAYER:
 			w.Players.Add(e, ecs.Player{})
 			w.Velocities.Add(e, ecs.Velocity{})
-			farmerSprite, err := ldtk.GetSprite(FARMER_SPRITE, sprites)
+			farmerSprite, err := getSprite(FARMER_SPRITE, sprites)
 			if err != nil {
 				return err
 			}
@@ -46,7 +46,7 @@ func SpawnEntities(l *ldtk.Layer, w *ecs.World, sprites map[string]*ebiten.Image
 				return err
 			}
 
-			fruitSprite, err := ldtk.GetSprite(fruitType, sprites)
+			fruitSprite, err := getSprite(fruitType, sprites)
 			if err != nil {
 				return err
 			}

@@ -4,9 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
-
-	"github.com/hajimehoshi/ebiten/v2"
 )
 
 type Entity struct {
@@ -75,12 +72,4 @@ func GetField[T any](e *Entity, name string) (T, error) {
 	}
 	err := fmt.Errorf("field %s not found", name)
 	return zero, err
-}
-
-func GetSprite(name string, sprites map[string]*ebiten.Image) (*ebiten.Image, error) {
-	spriteObject := sprites[strings.ToLower(name)]
-	if spriteObject == nil {
-		return nil, fmt.Errorf("missing sprite %q", name)
-	}
-	return spriteObject, nil
 }
