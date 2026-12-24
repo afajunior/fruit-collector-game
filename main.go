@@ -75,11 +75,11 @@ func (g *Game) setupLevel() error {
 	}
 	currentLevel := g.ldtk.Levels[g.currentLevel]
 	for _, layer := range currentLevel.Layers {
-		err := layer.SpawnCollisions(w, ebitenSprites)
+		err := level.SpawnObstacles(&layer, w, ebitenSprites)
 		if err != nil {
 			return err
 		}
-		err = layer.SpawnEntities(w, ebitenSprites)
+		err = level.SpawnEntities(&layer, w, ebitenSprites)
 		if err != nil {
 			return err
 		}
