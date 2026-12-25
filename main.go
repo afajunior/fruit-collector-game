@@ -12,9 +12,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	ebiten.SetWindowSize(g.ScreenWidth*2, g.ScreenHeight*2)
-	ebiten.SetWindowTitle("Fruit Collector")
+	g.SetupWindow()
 
 	if err := ebiten.RunGame(g); err != nil {
 		log.Fatal(err)

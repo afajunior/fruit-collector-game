@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"log"
 
 	"github.com/afajunior/fruit-collector-game/assets"
 	"github.com/afajunior/fruit-collector-game/ecs"
@@ -12,10 +11,16 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
+var sprites map[string]*ebiten.Image
+
 func NewGame() (*Game, error) {
 	ldtkSchema, err := ldtk.LoadLdtk("phase1.ldtk")
 	if err != nil {
 		return nil, err
+	}
+
+	if len(ldtkSchema.Levels) == 0 {
+		return nil, fmt.Errorf("no level defined")
 	}
 
 	currentLevel := ldtkSchema.Levels[0]
@@ -39,25 +44,31 @@ func NewGame() (*Game, error) {
 		},
 		ldtk:         ldtkSchema,
 		currentLevel: 0,
-		ScreenWidth:  numCols * cellSize,
-		ScreenHeight: numRows * cellSize,
+		screenWidth:  numCols * cellSize,
+		screenHeight: numRows * cellSize,
 	}
 	err = g.setupLevel()
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 	return g, nil
 }
 
-func (g *Game) setupLevel() error {
-	sprites, err := assets.LoadSprites()
-	if err != nil {
-		return err
-	}
+func (g *Game) SetupWindow() {
+	ebiten.SetWindowSize(g.screenWidth*2, g.screenHeight*2)
+	ebiten.SetWindowTitle("Fruit Collector")
+}
 
-	ebitenSprites := make(map[string]*ebiten.Image)
-	for k, v := range sprites {
-		ebitenSprites[k] = ebiten.NewImageFromImage(v)
+func (g *Game) setupLevel() error {
+	if sprites == nil {
+		rawSprites, err := assets.LoadSprites()
+		if err != nil {
+			return err
+		}
+		sprites = make(map[string]*ebiten.Image)
+		for k, v := range rawSprites {
+			sprites[k] = ebiten.NewImageFromImage(v)
+		}
 	}
 
 	w := g.world
@@ -66,11 +77,11 @@ func (g *Game) setupLevel() error {
 	}
 	currentLevel := g.ldtk.Levels[g.currentLevel]
 	for _, layer := range currentLevel.Layers {
-		err := level.SpawnObstacles(&layer, w, ebitenSprites)
+		err := level.SpawnObstacles(&layer, w, sprites)
 		if err != nil {
 			return err
 		}
-		err = level.SpawnEntities(&layer, w, ebitenSprites)
+		err = level.SpawnEntities(&layer, w, sprites)
 		if err != nil {
 			return err
 		}

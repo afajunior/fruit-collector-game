@@ -15,8 +15,8 @@ type Game struct {
 	renderer     systems.RenderSystem
 	ldtk         *ldtk.Project
 	currentLevel int
-	ScreenWidth  int
-	ScreenHeight int
+	screenWidth  int
+	screenHeight int
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
