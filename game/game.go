@@ -17,6 +17,7 @@ type Game struct {
 	currentLevel int
 	screenWidth  int
 	screenHeight int
+	sprites      map[string]*ebiten.Image
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {

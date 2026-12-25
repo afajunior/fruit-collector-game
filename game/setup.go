@@ -11,8 +11,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-var sprites map[string]*ebiten.Image
-
 func NewGame() (*Game, error) {
 	ldtkSchema, err := ldtk.LoadLdtk("phase1.ldtk")
 	if err != nil {
@@ -32,6 +30,10 @@ func NewGame() (*Game, error) {
 	numCols := collisionsLayer.Width
 	numRows := collisionsLayer.Height
 	cellSize := collisionsLayer.GridSize
+	sprites, err := loadSprites()
+	if err != nil {
+		return nil, err
+	}
 	g := &Game{
 		world: ecs.NewWorld(),
 		systems: []ecs.System{
@@ -46,6 +48,7 @@ func NewGame() (*Game, error) {
 		currentLevel: 0,
 		screenWidth:  numCols * cellSize,
 		screenHeight: numRows * cellSize,
+		sprites:      sprites,
 	}
 	err = g.setupLevel()
 	if err != nil {
@@ -60,31 +63,32 @@ func (g *Game) SetupWindow() {
 }
 
 func (g *Game) setupLevel() error {
-	if sprites == nil {
-		rawSprites, err := assets.LoadSprites()
-		if err != nil {
-			return err
-		}
-		sprites = make(map[string]*ebiten.Image)
-		for k, v := range rawSprites {
-			sprites[k] = ebiten.NewImageFromImage(v)
-		}
-	}
-
 	w := g.world
 	if len(g.ldtk.Levels) <= g.currentLevel {
 		return fmt.Errorf("invalid level")
 	}
 	currentLevel := g.ldtk.Levels[g.currentLevel]
 	for _, layer := range currentLevel.Layers {
-		err := level.SpawnObstacles(&layer, w, sprites)
+		err := level.SpawnObstacles(&layer, w, g.sprites)
 		if err != nil {
 			return err
 		}
-		err = level.SpawnEntities(&layer, w, sprites)
+		err = level.SpawnEntities(&layer, w, g.sprites)
 		if err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func loadSprites() (map[string]*ebiten.Image, error) {
+	rawSprites, err := assets.LoadSprites()
+	if err != nil {
+		return nil, err
+	}
+	ebitenSprites := make(map[string]*ebiten.Image)
+	for k, v := range rawSprites {
+		ebitenSprites[k] = ebiten.NewImageFromImage(v)
+	}
+	return ebitenSprites, nil
 }
